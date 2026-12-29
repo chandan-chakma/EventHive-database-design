@@ -86,6 +86,10 @@ bookings
 
 The full shared ERD is available at the Google Drive link above.
 
+### ERD diagram
+
+![EventHive ERD](./ERD.drawio.png)
+
 ### User organizes events
 
 ```text
