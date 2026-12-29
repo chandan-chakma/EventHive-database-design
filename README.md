@@ -90,14 +90,6 @@ bookings
 
 ### ERD relationship explanation
 
-The ERD has three tables:
-
-```text
-USERS
-EVENTS
-BOOKINGS
-```
-
 #### USERS to EVENTS: organizer relationship
 
 ```text
@@ -172,52 +164,6 @@ The organizer relationship is separate:
 USERS 1:N EVENTS
 ```
 
-### User organizes events
-
-```text
-users 1:N events
-```
-
-- One organizer user can organize zero or more events.
-- Each event has one organizer.
-- `events.organizer_id` references `users.id`.
-
-### User makes bookings
-
-```text
-users 1:N bookings
-```
-
-- One user can make zero or more bookings.
-- Each booking belongs to one user.
-- `bookings.attendee_id` references `users.id`.
-- Both attendee and organizer roles can make bookings.
-
-### Event receives bookings
-
-```text
-events 1:N bookings
-```
-
-- One event can receive zero or more bookings.
-- Each booking is for one event.
-- `bookings.event_id` references `events.id`.
-
-### Attendance is M:N
-
-```text
-users M:N events
-```
-
-A user can attend many events, and an event can have many attendees. This is represented through `bookings` using:
-
-```text
-users 1:N bookings
-events 1:N bookings
-```
-
-The organizer relationship is separate from attendance.
-
 ## Database setup
 
 1. Create a fresh PostgreSQL database named `eventhive`.
@@ -249,6 +195,50 @@ Returns every booking, including cancelled bookings:
 - Booking status
 
 It uses `INNER JOIN` across USERS, EVENTS, and BOOKINGS and orders by booking ID ascending.
+
+#### Query 1 result
+
+| booking_id | attendee_name | event_id | event_title | tickets_booked | total_price | status |
+|---:|---|---:|---|---:|---:|---|
+| 1 | Nadia Islam | 1 | SQL Bootcamp | 2 | 1000.00 | confirmed |
+| 2 | Arif Rahman | 2 | Acoustic Night | 4 | 3200.00 | confirmed |
+| 3 | Sami Khan | 1 | SQL Bootcamp | 1 | 500.00 | confirmed |
+| 4 | Nadia Islam | 4 | SQL Bootcamp | 1 | 300.00 | confirmed |
+| 5 | Nadia Islam | 2 | Acoustic Night | 1 | 800.00 | cancelled |
+| 6 | Jui Roy | 1 | SQL Bootcamp | 3 | 1500.00 | confirmed |
+| 7 | Arif Rahman | 4 | SQL Bootcamp | 2 | 600.00 | confirmed |
+| 8 | Farah Ahmed | 2 | Acoustic Night | 1 | 800.00 | confirmed |
+| 9 | Jui Roy | 4 | SQL Bootcamp | 1 | 350.00 | confirmed |
+| 10 | Arif Rahman | 6 | Cloud Basics | 2 | 500.00 | cancelled |
+| 11 | Nadia Islam | 4 | SQL Bootcamp | 2 | 700.00 | confirmed |
+| 12 | Arif Rahman | 1 | SQL Bootcamp | 2 | 1000.00 | cancelled |
+| 13 | Nadia Islam | 7 | Photo Walk | 2 | 1200.00 | confirmed |
+| 14 | Jui Roy | 7 | Photo Walk | 2 | 1200.00 | confirmed |
+| 15 | Farah Ahmed | 7 | Photo Walk | 1 | 600.00 | confirmed |
+
+#### Query 1 explanation
+
+The query starts from `bookings`, because every output row represents one booking.
+
+It joins `users` using:
+
+```text
+bookings.attendee_id = users.id
+```
+
+This retrieves the name of the user who made the booking.
+
+It joins `events` using:
+
+```text
+bookings.event_id = events.id
+```
+
+This retrieves the event ID and event title.
+
+The query does not filter by status, so cancelled bookings are also returned. Booking 5, booking 10, and booking 12 are cancelled, but they still appear in the history.
+
+The result is ordered by `booking_id ASC`, so the booking IDs appear from 1 to 15.
 
 ### Query 2 - Events with no booking history
 
