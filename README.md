@@ -38,20 +38,6 @@ events
 bookings
 ```
 
-Create the tables in this order:
-
-1. `users`
-2. `events`
-3. `bookings`
-
-The foreign-key relationships are:
-
-```text
-events.organizer_id -> users.id
-bookings.attendee_id -> users.id
-bookings.event_id -> events.id
-```
-
 ## Table relationships
 
 ## Table drawings
