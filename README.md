@@ -1,0 +1,211 @@
+# B8A3 - EventHive Database Design and SQL Queries
+
+This repository contains my submission work for **B8A3: EventHive - Database Design & SQL Queries** using PostgreSQL.
+
+The assignment models users, events, and bookings. It also tests:
+
+- Entity relationship diagram (ERD) design
+- PostgreSQL table constraints
+- Four SQL reports
+- Booking history
+- Cancelled booking handling
+- Available seats
+- Ticket sales and revenue
+
+No backend or deployment is required.
+
+## Submission links
+
+- [EventHive ERD diagram](https://drive.google.com/file/d/1nDRbHq6EaOdpF7Jv2GEDYX5ADOl7YImG/view?usp=sharing)
+- [Four PostgreSQL queries](./queries.sql)
+- [Assignment requirements](./assignment_requirment.md)
+- [Sample data and expected results](./Sample_data_and_expected_query_results)
+- Viva video: **Add your recorded viva video link here**
+
+## Database
+
+The PostgreSQL database is named:
+
+```text
+eventhive
+```
+
+The database contains three tables:
+
+```text
+users
+events
+bookings
+```
+
+Create the tables in this order:
+
+1. `users`
+2. `events`
+3. `bookings`
+
+The foreign-key relationships are:
+
+```text
+events.organizer_id -> users.id
+bookings.attendee_id -> users.id
+bookings.event_id -> events.id
+```
+
+## Table relationships
+
+### User organizes events
+
+```text
+users 1:N events
+```
+
+- One organizer user can organize zero or more events.
+- Each event has one organizer.
+- `events.organizer_id` references `users.id`.
+
+### User makes bookings
+
+```text
+users 1:N bookings
+```
+
+- One user can make zero or more bookings.
+- Each booking belongs to one user.
+- `bookings.attendee_id` references `users.id`.
+- Both attendee and organizer roles can make bookings.
+
+### Event receives bookings
+
+```text
+events 1:N bookings
+```
+
+- One event can receive zero or more bookings.
+- Each booking is for one event.
+- `bookings.event_id` references `events.id`.
+
+### Attendance is M:N
+
+```text
+users M:N events
+```
+
+A user can attend many events, and an event can have many attendees. This is represented through `bookings` using:
+
+```text
+users 1:N bookings
+events 1:N bookings
+```
+
+The organizer relationship is separate from attendance.
+
+## Database setup
+
+1. Create a fresh PostgreSQL database named `eventhive`.
+2. Connect to the `eventhive` database.
+3. Create the `users`, `events`, and `bookings` tables in that order.
+4. Insert the sample users, events, and bookings.
+5. Run [queries.sql](./queries.sql) to test the four reports.
+
+When the sample event IDs are used, the event IDs must be:
+
+```text
+101, 102, 103, 104, 105, 106, 107
+```
+
+The sample bookings refer to those event IDs.
+
+## SQL reports
+
+### Query 1 - Booking history
+
+Returns every booking, including cancelled bookings:
+
+- Booking ID
+- Attendee name
+- Event ID
+- Event title
+- Tickets booked
+- Original booking total
+- Booking status
+
+It uses `INNER JOIN` across USERS, EVENTS, and BOOKINGS and orders by booking ID ascending.
+
+### Query 2 - Events with no booking history
+
+Returns events that have never received any booking:
+
+- Event ID
+- Event title
+- Category
+
+It uses `NOT EXISTS`. An event with only cancelled bookings still has booking history.
+
+### Query 3 - Available tech events
+
+Returns tech events that:
+
+- Have at least one available seat
+- Start on or after `2027-02-01 09:00:00+06`
+
+It uses `WHERE`, `AND`, and `ORDER BY`.
+
+### Query 4 - Ticket sales and revenue
+
+Returns only events with more than two confirmed bookings:
+
+- Event ID
+- Event title
+- Number of confirmed bookings
+- Tickets sold
+- Revenue
+
+It uses `WHERE`, `GROUP BY`, `HAVING`, `COUNT`, and `SUM`.
+
+The output is sorted by revenue descending. If revenue is equal, the smaller event ID comes first.
+
+## Business rules
+
+- Email addresses are unique.
+- A user role is either `attendee` or `organizer`.
+- `attendee` is the default role.
+- Both roles can make bookings.
+- An organizer cannot book an event that they organize.
+- An event starts with all seats available.
+- Available seats must stay between zero and total capacity, inclusive.
+- A confirmed booking reduces available seats.
+- A cancellation restores available seats.
+- A cancelled booking remains in booking history.
+- Cancelled bookings are excluded from ticket sales and revenue.
+- A booking total snapshots the event price at booking time.
+- Later event price changes do not change earlier booking totals.
+- `updated_at` should refresh whenever a row changes.
+
+## Viva video
+
+The viva video should answer all four questions:
+
+1. Primary keys
+2. Foreign keys
+3. WHERE vs HAVING
+4. INNER JOIN vs LEFT JOIN
+
+Each answer should last 2-4 minutes and keep the face visible throughout.
+
+Viva video link: **Add your recorded video link here**
+
+## Files
+
+- `README.md` - Project overview and submission links
+- `queries.sql` - Four PostgreSQL report queries
+- `assignment_requirment.md` - Assignment requirements
+- `Sample_data_and_expected_query_results` - Sample data and expected outputs
+- `eventhive_erd.drawio` - Local ERD source file
+
+## Notes
+
+- The Google Drive ERD link is the shared diagram used for submission.
+- The local `eventhive_erd.drawio` file is the editable diagram source.
+- The query file contains only the four required report queries.
+- The database setup and sample data are tested separately from `queries.sql`.
