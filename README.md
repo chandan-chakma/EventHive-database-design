@@ -1,26 +1,13 @@
 # B8A3 - EventHive Database Design and SQL Queries
 
-This repository contains my submission work for **B8A3: EventHive - Database Design & SQL Queries** using PostgreSQL.
+This README explains my **B8A3: EventHive - Database Design & SQL Queries** submission.
 
-The assignment models users, events, and bookings. It also tests:
-
-- Entity relationship diagram (ERD) design
-- PostgreSQL table constraints
-- Four SQL reports
-- Booking history
-- Cancelled booking handling
-- Available seats
-- Ticket sales and revenue
-
-No backend or deployment is required.
+It shows the PostgreSQL database design, ERD, table relationships, four SQL reports, query results, and explanations. The assignment models users, events, and bookings. No backend or deployment is required.
 
 ## Submission links
 
 - [EventHive ERD diagram](https://drive.google.com/file/d/1nDRbHq6EaOdpF7Jv2GEDYX5ADOl7YImG/view?usp=sharing)
-- [Four PostgreSQL queries](./queries.sql)
-- [Assignment requirements](./assignment_requirment.md)
-- [Sample data and expected results](./Sample_data_and_expected_query_results)
-- Viva video: **Add your recorded viva video link here**
+- Viva video interview: **Add your recorded video link here**
 
 ## Database
 
@@ -438,47 +425,3 @@ Event 4 earns 1950.00 and appears after the two 3000.00 events.
 
 The sample expected result uses event IDs 101, 107, and 104. With the current event IDs 1–7, the corresponding events are 1, 7, and 4.
 
-## Business rules
-
-- Email addresses are unique.
-- A user role is either `attendee` or `organizer`.
-- `attendee` is the default role.
-- Both roles can make bookings.
-- An organizer cannot book an event that they organize.
-- An event starts with all seats available.
-- Available seats must stay between zero and total capacity, inclusive.
-- A confirmed booking reduces available seats.
-- A cancellation restores available seats.
-- A cancelled booking remains in booking history.
-- Cancelled bookings are excluded from ticket sales and revenue.
-- A booking total snapshots the event price at booking time.
-- Later event price changes do not change earlier booking totals.
-- `updated_at` should refresh whenever a row changes.
-
-## Viva video
-
-The viva video should answer all four questions:
-
-1. Primary keys
-2. Foreign keys
-3. WHERE vs HAVING
-4. INNER JOIN vs LEFT JOIN
-
-Each answer should last 2-4 minutes and keep the face visible throughout.
-
-Viva video link: **Add your recorded video link here**
-
-## Files
-
-- `README.md` - Project overview and submission links
-- `queries.sql` - Four PostgreSQL report queries
-- `assignment_requirment.md` - Assignment requirements
-- `Sample_data_and_expected_query_results` - Sample data and expected outputs
-- `eventhive_erd.drawio` - Local ERD source file
-
-## Notes
-
-- The Google Drive ERD link is the shared diagram used for submission.
-- The local `eventhive_erd.drawio` file is the editable diagram source.
-- The query file contains only the four required report queries.
-- The database setup and sample data are tested separately from `queries.sql`.
