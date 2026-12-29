@@ -54,6 +54,65 @@ bookings.event_id -> events.id
 
 ## Table relationships
 
+## Table drawings
+
+```mermaid
+erDiagram
+    USERS {
+        SERIAL id PK "PRIMARY KEY"
+        VARCHAR name "NOT NULL"
+        VARCHAR email UK "UNIQUE NOT NULL"
+        TEXT password_hashed "NOT NULL"
+        VARCHAR role "NOT NULL DEFAULT attendee"
+        TIMESTAMPTZ created_at "NOT NULL DEFAULT now"
+        TIMESTAMPTZ updated_at "NOT NULL DEFAULT now"
+    }
+
+    EVENTS {
+        SERIAL id PK "PRIMARY KEY"
+        VARCHAR title "NOT NULL"
+        TEXT description "NOT NULL"
+        VARCHAR category "NOT NULL"
+        TIMESTAMPTZ date "NOT NULL"
+        VARCHAR location "NOT NULL"
+        INTEGER total_seats "NOT NULL CHECK > 0"
+        INTEGER available_seats "NOT NULL CHECK 0 to total_seats"
+        NUMERIC price "NOT NULL CHECK >= 0; 2 decimal places"
+        INTEGER organizer_id FK "NOT NULL -> USERS.id"
+        TIMESTAMPTZ created_at "NOT NULL DEFAULT now"
+        TIMESTAMPTZ updated_at "NOT NULL DEFAULT now"
+    }
+
+    BOOKINGS {
+        SERIAL id PK "PRIMARY KEY"
+        INTEGER event_id FK "NOT NULL -> EVENTS.id"
+        INTEGER attendee_id FK "NOT NULL -> USERS.id"
+        INTEGER tickets_booked "NOT NULL CHECK >= 1"
+        NUMERIC total_price "NOT NULL CHECK >= 0; 2 decimal places"
+        VARCHAR status "NOT NULL DEFAULT confirmed"
+        TIMESTAMPTZ created_at "NOT NULL DEFAULT now"
+        TIMESTAMPTZ updated_at "NOT NULL DEFAULT now"
+    }
+
+    USERS ||--o{ EVENTS : organizes
+    USERS ||--o{ BOOKINGS : makes
+    EVENTS ||--o{ BOOKINGS : receives
+```
+
+The Mermaid diagram shows the three tables and their relationships. The full shared ERD is available at the Google Drive link above.
+
+The role valid-values constraint is:
+
+```text
+role IN ('attendee', 'organizer')
+```
+
+The booking-status valid-values constraint is:
+
+```text
+status IN ('confirmed', 'cancelled')
+```
+
 ### User organizes events
 
 ```text
