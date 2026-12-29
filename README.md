@@ -303,6 +303,62 @@ Returns tech events that:
 
 It uses `WHERE`, `AND`, and `ORDER BY`.
 
+#### Query 3 result
+
+| event_id | title | available_seats | price |
+|---:|---|---:|---:|
+| 3 | Git Workshop | 20 | 0.00 |
+| 1 | SQL Bootcamp | 6 | 500.00 |
+
+#### Query 3 explanation
+
+The query filters the events using three conditions:
+
+```text
+category = 'tech'
+available_seats >= 1
+"date" >= 2027-02-01 09:00:00+06
+```
+
+The category condition keeps only tech events.
+
+The available-seat condition keeps only events with at least one seat:
+
+```text
+available_seats >= 1
+```
+
+The cutoff condition keeps events that start at or after:
+
+```text
+2027-02-01 09:00:00+06
+```
+
+Event 3, Git Workshop, starts exactly at the cutoff time:
+
+```text
+2027-02-01 09:00:00+06
+```
+
+It is included because the condition uses:
+
+```text
+>=
+```
+
+Event 1, SQL Bootcamp, starts later and has 6 available seats, so it is also included.
+
+The output is sorted by:
+
+```text
+date ascending
+event_id ascending
+```
+
+Git Workshop appears first because it starts exactly at the cutoff. SQL Bootcamp appears second because it starts later.
+
+The sample expected result uses event IDs 103 and 101. With the current event IDs 1–7, the corresponding events are 3 and 1.
+
 ### Query 4 - Ticket sales and revenue
 
 Returns only events with more than two confirmed bookings:
@@ -316,6 +372,71 @@ Returns only events with more than two confirmed bookings:
 It uses `WHERE`, `GROUP BY`, `HAVING`, `COUNT`, and `SUM`.
 
 The output is sorted by revenue descending. If revenue is equal, the smaller event ID comes first.
+
+#### Query 4 result
+
+| event_id | title | confirmed_bookings | tickets_sold | revenue |
+|---:|---|---:|---:|---:|
+| 1 | SQL Bootcamp | 3 | 6 | 3000.00 |
+| 7 | Photo Walk | 3 | 5 | 3000.00 |
+| 4 | SQL Bootcamp | 4 | 6 | 1950.00 |
+
+#### Query 4 explanation
+
+The query joins `events` to `bookings` using:
+
+```text
+bookings.event_id = events.id
+```
+
+The WHERE clause keeps only confirmed booking rows:
+
+```sql
+WHERE b.status = 'confirmed'
+```
+
+Cancelled bookings are excluded from the count, ticket sales, and revenue.
+
+The query groups rows by event:
+
+```sql
+GROUP BY e.id, e.title
+```
+
+This keeps events with the same title separate. Event 1 and Event 4 both have the title SQL Bootcamp, but they are separate event groups.
+
+The aggregate values are:
+
+```sql
+COUNT(*) AS confirmed_bookings
+SUM(b.tickets_booked) AS tickets_sold
+SUM(b.total_price) AS revenue
+```
+
+`COUNT(*)` counts confirmed booking rows for each event.
+
+`SUM(b.tickets_booked)` adds the ticket quantities for confirmed bookings.
+
+`SUM(b.total_price)` adds the original booking totals for confirmed bookings.
+
+The HAVING clause keeps only event groups with more than two confirmed bookings:
+
+```sql
+HAVING COUNT(*) > 2
+```
+
+The output is sorted by:
+
+```text
+revenue descending
+event_id ascending
+```
+
+Event 1 and Event 7 both earn 3000.00. The smaller event ID appears first, so Event 1 appears before Event 7.
+
+Event 4 earns 1950.00 and appears after the two 3000.00 events.
+
+The sample expected result uses event IDs 101, 107, and 104. With the current event IDs 1–7, the corresponding events are 1, 7, and 4.
 
 ## Business rules
 
