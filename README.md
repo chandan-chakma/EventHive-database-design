@@ -56,62 +56,49 @@ bookings.event_id -> events.id
 
 ## Table drawings
 
-```mermaid
-erDiagram
-    USERS {
-        SERIAL id PK "PRIMARY KEY"
-        VARCHAR name "NOT NULL"
-        VARCHAR email UK "UNIQUE NOT NULL"
-        TEXT password_hashed "NOT NULL"
-        VARCHAR role "NOT NULL DEFAULT attendee"
-        TIMESTAMPTZ created_at "NOT NULL DEFAULT now"
-        TIMESTAMPTZ updated_at "NOT NULL DEFAULT now"
-    }
+### USERS table
 
-    EVENTS {
-        SERIAL id PK "PRIMARY KEY"
-        VARCHAR title "NOT NULL"
-        TEXT description "NOT NULL"
-        VARCHAR category "NOT NULL"
-        TIMESTAMPTZ date "NOT NULL"
-        VARCHAR location "NOT NULL"
-        INTEGER total_seats "NOT NULL CHECK > 0"
-        INTEGER available_seats "NOT NULL CHECK 0 to total_seats"
-        NUMERIC price "NOT NULL CHECK >= 0; 2 decimal places"
-        INTEGER organizer_id FK "NOT NULL -> USERS.id"
-        TIMESTAMPTZ created_at "NOT NULL DEFAULT now"
-        TIMESTAMPTZ updated_at "NOT NULL DEFAULT now"
-    }
+| Field | PostgreSQL type | Key | Constraints |
+|---|---|---|---|
+| id | SERIAL | PK | PRIMARY KEY; automatically generated |
+| name | VARCHAR(50) | - | NOT NULL |
+| email | VARCHAR(50) | - | UNIQUE; NOT NULL |
+| password_hashed | TEXT | - | NOT NULL |
+| role | VARCHAR(20) | - | NOT NULL; DEFAULT 'attendee'; CHECK role IN ('attendee', 'organizer') |
+| created_at | TIMESTAMPTZ | - | NOT NULL; DEFAULT now() |
+| updated_at | TIMESTAMPTZ | - | NOT NULL; DEFAULT now(); refresh on UPDATE |
 
-    BOOKINGS {
-        SERIAL id PK "PRIMARY KEY"
-        INTEGER event_id FK "NOT NULL -> EVENTS.id"
-        INTEGER attendee_id FK "NOT NULL -> USERS.id"
-        INTEGER tickets_booked "NOT NULL CHECK >= 1"
-        NUMERIC total_price "NOT NULL CHECK >= 0; 2 decimal places"
-        VARCHAR status "NOT NULL DEFAULT confirmed"
-        TIMESTAMPTZ created_at "NOT NULL DEFAULT now"
-        TIMESTAMPTZ updated_at "NOT NULL DEFAULT now"
-    }
+### EVENTS table
 
-    USERS ||--o{ EVENTS : organizes
-    USERS ||--o{ BOOKINGS : makes
-    EVENTS ||--o{ BOOKINGS : receives
-```
+| Field | PostgreSQL type | Key | Constraints |
+|---|---|---|---|
+| id | SERIAL | PK | PRIMARY KEY; automatically generated |
+| title | VARCHAR(100) | - | NOT NULL |
+| description | TEXT | - | NOT NULL |
+| category | VARCHAR(80) | - | NOT NULL |
+| "date" | TIMESTAMPTZ | - | NOT NULL; stores date and time |
+| location | VARCHAR(40) | - | NOT NULL |
+| total_seats | INTEGER | - | NOT NULL; CHECK total_seats > 0 |
+| available_seats | INTEGER | - | NOT NULL; CHECK available_seats >= 0 AND available_seats <= total_seats |
+| price | NUMERIC(10,2) | - | NOT NULL; CHECK price >= 0; two decimal places |
+| organizer_id | INTEGER | FK | NOT NULL; REFERENCES users(id) |
+| created_at | TIMESTAMPTZ | - | NOT NULL; DEFAULT now() |
+| updated_at | TIMESTAMPTZ | - | NOT NULL; DEFAULT now(); refresh on UPDATE |
 
-The Mermaid diagram shows the three tables and their relationships. The full shared ERD is available at the Google Drive link above.
+### BOOKINGS table
 
-The role valid-values constraint is:
+| Field | PostgreSQL type | Key | Constraints |
+|---|---|---|---|
+| id | SERIAL | PK | PRIMARY KEY; automatically generated |
+| event_id | INTEGER | FK | NOT NULL; REFERENCES events(id) |
+| attendee_id | INTEGER | FK | NOT NULL; REFERENCES users(id) |
+| tickets_booked | INTEGER | - | NOT NULL; CHECK tickets_booked >= 1 |
+| total_price | NUMERIC(10,2) | - | NOT NULL; CHECK total_price >= 0; two decimal places |
+| status | VARCHAR(20) | - | NOT NULL; DEFAULT 'confirmed'; CHECK status IN ('confirmed', 'cancelled') |
+| created_at | TIMESTAMPTZ | - | NOT NULL; DEFAULT now() |
+| updated_at | TIMESTAMPTZ | - | NOT NULL; DEFAULT now(); refresh on UPDATE |
 
-```text
-role IN ('attendee', 'organizer')
-```
-
-The booking-status valid-values constraint is:
-
-```text
-status IN ('confirmed', 'cancelled')
-```
+The full shared ERD is available at the Google Drive link above.
 
 ### User organizes events
 
