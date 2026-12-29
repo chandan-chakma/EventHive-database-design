@@ -84,11 +84,93 @@ bookings
 | created_at | TIMESTAMPTZ | - | NOT NULL; DEFAULT now() |
 | updated_at | TIMESTAMPTZ | - | NOT NULL; DEFAULT now(); refresh on UPDATE |
 
-The full shared ERD is available at the Google Drive link above.
-
 ### ERD diagram
 
 ![EventHive ERD](./ERD.drawio.png)
+
+### ERD relationship explanation
+
+The ERD has three tables:
+
+```text
+USERS
+EVENTS
+BOOKINGS
+```
+
+#### USERS to EVENTS: organizer relationship
+
+```text
+USERS 1:N EVENTS
+```
+
+- One organizer user can organize zero or more events.
+- Each event has exactly one organizer.
+- The relationship is implemented by:
+  ```text
+  events.organizer_id -> users.id
+  ```
+- The reverse relationship is:
+  ```text
+  EVENTS N:1 USERS
+  ```
+- This relationship is only for organizing events.
+
+#### USERS to BOOKINGS: user makes bookings
+
+```text
+USERS 1:N BOOKINGS
+```
+
+- One user can make zero or more bookings.
+- Each booking belongs to exactly one user.
+- The relationship is implemented by:
+  ```text
+  bookings.attendee_id -> users.id
+  ```
+- The reverse relationship is:
+  ```text
+  BOOKINGS N:1 USERS
+  ```
+- Both attendee-role users and organizer-role users can make bookings.
+
+#### EVENTS to BOOKINGS: event receives bookings
+
+```text
+EVENTS 1:N BOOKINGS
+```
+
+- One event can receive zero or more bookings.
+- Each booking is for exactly one event.
+- The relationship is implemented by:
+  ```text
+  bookings.event_id -> events.id
+  ```
+- The reverse relationship is:
+  ```text
+  BOOKINGS N:1 EVENTS
+  ```
+
+#### Attendance is M:N
+
+The attendance relationship is:
+
+```text
+USERS M:N EVENTS
+```
+
+A user can attend many events, and an event can have many attendees. The ERD does not draw a direct USERS-to-EVENTS attendance line. Instead, attendance is represented through BOOKINGS:
+
+```text
+USERS 1:N BOOKINGS
+EVENTS 1:N BOOKINGS
+```
+
+The organizer relationship is separate:
+
+```text
+USERS 1:N EVENTS
+```
 
 ### User organizes events
 
