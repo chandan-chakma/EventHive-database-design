@@ -255,6 +255,7 @@ It uses `NOT EXISTS`. An event with only cancelled bookings still has booking hi
 | event_id | title | category |
 |---:|---|---|
 | 3 | Git Workshop | tech |
+| 5 | Design Lab | workshop |
 
 #### Query 2 explanation
 
@@ -278,33 +279,20 @@ If a booking exists, `EXISTS` is true and `NOT EXISTS` is false, so the event is
 
 If no booking exists, `NOT EXISTS` is true and the event is included.
 
-The current result contains only:
+The current result contains:
 
 ```text
 Event 3: Git Workshop
+Event 5: Design Lab
 ```
 
-Therefore, Event 3 has no booking history.
+Therefore, both events have no booking history.
 
-Event 5 is Design Lab. It does not appear in the result, so the current database has at least one booking row with:
+The result does not include Event 1, 2, 4, 6, or 7 because those events have at least one booking row.
 
-```text
-event_id = 5
-```
+An event with only cancelled bookings would still have booking history. `NOT EXISTS` checks whether any booking row exists; it does not check whether the booking status is confirmed.
 
-That booking may be confirmed or cancelled. A cancelled booking still counts as booking history.
-
-Check the current database with:
-
-```sql
-SELECT *
-FROM bookings
-WHERE event_id = 5;
-```
-
-The current booking insert mapping shown earlier did not contain `event_id = 5`, so this result suggests that the database already contains an earlier booking for Event 5 or that the event IDs/data were inserted differently.
-
-The sample expected result uses event IDs 103 and 105. With the current event IDs 1–7, the corresponding no-booking events should be 3 and 5. The actual current output only contains 3, so Event 5 currently has booking history.
+The sample expected result uses event IDs 103 and 105. With the current event IDs 1–7, the corresponding no-booking events are 3 and 5.
 
 ### Query 3 - Available tech events
 
